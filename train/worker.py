@@ -1,7 +1,4 @@
 import torch
-from torch import distributed as dist
-from torch.optim.lr_scheduler import LambdaLR
-
 from Transformer.train.batch import Batch
 from Transformer.train.data_loaders import create_dataloaders
 from Transformer.train.label_smoothing import LabelSmoothingLoss
@@ -9,6 +6,8 @@ from Transformer.train.loss import SimpleLossCompute
 from Transformer.train.run import run_epoch
 from Transformer.train.train_state import TrainState
 from Transformer.utils import make_model
+from torch import distributed as dist
+from torch.optim.lr_scheduler import LambdaLR
 
 
 def rate(step, model_size, factor, warmup):

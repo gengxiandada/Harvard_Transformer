@@ -1,7 +1,6 @@
 import os
 
 import torch
-
 from Transformer.train.worker import train_worker
 
 

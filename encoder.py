@@ -1,8 +1,8 @@
 from torch import nn
 
-from Transformer.norm import LayerNorm
-from Transformer.sublayer_connection import SublayerConnection
-from Transformer.utils import clones
+from norm import LayerNorm
+from sublayer_connection import SublayerConnection
+from utils import clones
 
 
 class EncoderLayer(nn.Module):

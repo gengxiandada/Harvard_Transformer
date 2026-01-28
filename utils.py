@@ -1,11 +1,10 @@
 import copy
 
 import torch
+from embed import Embedding
+from embed import PositionalEncoding
+from ffn import PositionWiseFeedForward
 from torch import nn, Generator
-
-from Transformer.embed import Embedding
-from Transformer.ffn import PositionWiseFeedForward
-from Transformer.embed import PositionalEncoding
 
 
 def clones(module, n):

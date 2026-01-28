@@ -1,11 +1,11 @@
 import torch
 from torch.optim.lr_scheduler import LambdaLR
 
-from Transformer.train.data import data_gen
-from Transformer.train.label_smoothing import LabelSmoothingLoss
-from Transformer.train.loss import SimpleLossCompute
-from Transformer.train.run import run_epoch
-from Transformer.train.worker import rate
+from train.data import data_gen
+from train.label_smoothing import LabelSmoothingLoss
+from train.loss import SimpleLossCompute
+from train.run import run_epoch
+from train.worker import rate
 
 
 def example_simple_model():

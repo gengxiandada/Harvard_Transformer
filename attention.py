@@ -3,7 +3,7 @@ import math
 import torch
 from torch import nn
 
-from Transformer.utils import clones
+from utils import clones
 
 
 def attention(query, key, value, mask=None, dropout=None):

@@ -1,7 +1,7 @@
 import torch
 
-from Transformer.utils.casual_mask import subsequent_mask
-from Transformer.utils.model import make_model
+from utils.casual_mask import subsequent_mask
+from utils.model import make_model
 
 model = make_model(11, 11, 2)
 model.eval()
