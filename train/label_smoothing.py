@@ -9,7 +9,7 @@ class LabelSmoothingLoss(nn.Module):
         """
         :param voc_size: 目标语言词典大小。
         :param padding_idx: <pad> 在词典中对应的序号
-        :param smoothing: 平滑因子，0表示不做平滑处理
+        :param smoothing: 平滑因子，0 表示不做平滑处理
         """
 
         super(LabelSmoothingLoss, self).__init__()
@@ -22,46 +22,46 @@ class LabelSmoothingLoss(nn.Module):
 
     def forward(self, x, target):
         """
-        x: generator输出的概率分布。形状为(batch_size, voc_size)
-        target: 目标真值标签，内容是 token index。形状为(batch_size)
+        x: generator 输出的概率分布。形状为 (batch_size, voc_size)
+        target: 目标真值标签，内容是 token index。形状为 (batch_size)
         """
 
-        # 确保generator的输出维度和词典大小一致，否则后面计算loss的时候就会出错
+        # 确保 generator 的输出维度和词典大小一致，否则后面计算 loss 的时候就会出错
         assert x.size(1) == self.voc_size
 
-        # 创建一个与x有相同形状的张量
+        # 创建一个与 x 有相同形状的张量
         true_dist = x.data.clone()
-        # 将true_dist全部填充为 self.smoothing / (self.size - 2)
+        # 将 true_dist 全部填充为 self.smoothing / (self.voc_size - 2)
         """
-        假设 smoothing=0.2，词表大小为6，batch size为2
-        则true_dist全部填充为 0.2 / (6 - 2) = 0.05，此时true_dist为：
+        假设 smoothing=0.2，词表大小为 6，batch size 为 2
+        则 true_dist 全部填充为 0.2 / (6 - 2) = 0.05，此时 true_dist 为：
         [[0.05, 0.05, 0.05, 0.05, 0.05, 0.05],
          [0.05, 0.05, 0.05, 0.05, 0.05, 0.05]]
         """
         true_dist.fill_(self.smoothing / (self.voc_size - 2))  # K - 2 = 6 - 2
 
         """
-        target.data.unsqueeze(1)会给target.data增加一维，假设target.data是[2,3]，则target.data.unsqueeze(1)的结果是[[2],[3]]
-        将true_dist的第一个1维度上与target.data.unsqueeze(1)对应的值变为self.confidence。
-        假设此例中target.data.unsqueeze(1) 为[[2], [3]]，即2个数据的标签分别为2，3，就是把true_dist上设置为self.confidence，则true_dist执行过scatter后变为:
+        target.data.unsqueeze(1) 会给 target.data 增加一维，假设 target.data 是 [2,3]，则 target.data.unsqueeze(1) 的结果是 [[2],[3]]
+        将 true_dist 的第一个 1 维度上与 target.data.unsqueeze(1) 对应的值变为 self.confidence。
+        假设此例中 target.data.unsqueeze(1) 为 [[2], [3]]，即 2 个数据的标签分别为 2，3，就是把 true_dist 上设置为 self.confidence，则 true_dist 执行过 scatter 后变为:
         [[0.05, 0.05, 0.8, 0.05, 0.05, 0.05],
          [0.05, 0.05, 0.05, 0.8, 0.05, 0.05]]
         """
         true_dist.scatter_(1, target.data.unsqueeze(1), self.confidence)  # 1 代表作用到第一个维度上
-        # 将 <pad> 所在的index填充为0
+        # 将 <pad> 所在的 index 填充为 0
         true_dist[:, self.padding_idx] = 0
 
-        # 找出target中为 <pad> 的标签。例如target为['i', 'love', 'you', '<pad>', '<pad>']，mask则为[[3], [4]]，表示第3个和第4个为空格。
+        # 找出 target 中为 <pad> 的标签。例如 target 为 ['i', 'love', 'you', '<pad>', '<pad>']，mask 则为 [[3], [4]]，表示第 3 个和第 4 个为空格。
         mask = torch.nonzero(target.data == self.padding_idx)
         if mask.dim() > 0:
-            # 将 <pad> 所在的label设置为0
+            # 将 <pad> 所在的 label 设置为 0
             true_dist.index_fill_(0, mask.squeeze(), 0.0)
         # 保存平滑标签后的 label
         self.true_dist = true_dist
 
         """
         使用平滑后的标签计算损失
-        由于对`<pad>`部分进行了mask，所以这部分不会参与损失计算
+        由于对 `<pad>` 部分进行了 mask，所以这部分不会参与损失计算
         """
         return self.criterion(x, true_dist.clone().detach())
 
@@ -76,4 +76,5 @@ class LabelSmoothingLoss(nn.Module):
 #     [1,2,3,4,5,6]
 # ], dtype=torch.float)
 # target = torch.tensor([1,5,4,5,2,2,2], dtype=torch.int64)
-# label_smoothing_loss.forward(x, target)
+# result = label_smoothing_loss.forward(x, target)
+# print(result)

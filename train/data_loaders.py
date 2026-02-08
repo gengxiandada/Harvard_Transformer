@@ -1,18 +1,19 @@
 import torch
 
-from Transformer.vocabulary import tokenize
+from tokenizer import tokenize
 
 
 class DataLoader:
-    pass
+    def __init__(self):
+        pass
 
 
 def collate_batch(
-        batch,  # 句子对的列表。比如[(源句子1, 目标句子1),(源句子2, 目标句子2),.....]，列表大小为batch size
-        src_pipeline,  # 德语分词功能，即spacy_de的封装器
-        tgt_pipeline,  # 英语分词功能，即spacy_en的封装器
-        src_vocab,  # 德语词典，Vocab对象
-        tgt_vocab,  # 英语词典，Vocab对象
+        batch,  # 句子对的列表。比如[(源句子 1, 目标句子 1), (源句子 2, 目标句子 2), ......]，列表大小为 batch size
+        src_pipeline,  # 德语分词功能，即 spacy_de 的封装器
+        tgt_pipeline,  # 英语分词功能，即 spacy_en 的封装器
+        src_vocab,  # 德语词典，Vocab 对象
+        tgt_vocab,  # 英语词典，Vocab 对象
         device,
         max_padding=128,  # 序列最大长度
         bos_id=0,
@@ -39,7 +40,7 @@ def collate_batch(
             dim=0
         )
 
-        # 如果序列长度大于max_padding，则截断；如果小于max_padding，则填充
+        # 如果序列长度大于 max_padding，则截断；如果小于 max_padding，则填充
         src_list.append(
             pad(
                 processed_src,
@@ -68,9 +69,9 @@ def create_dataloaders(
         vocab_tgt,  # 目标词表（英语词表）
         spacy_de,  # 德语分词器
         spacy_en,  # 英语分词器
-        batch_size=12000,  # batch size(批次大小）
+        batch_size=12000,  # 批次大小
         max_padding=128,  # 句子最大填充长度
-        is_distributed=True,
+        is_distributed=False,
 ):
     # 德语分词函数，其会调用德语分词器对语句进行分词
     def tokenize_de(text):
@@ -80,7 +81,7 @@ def create_dataloaders(
     def tokenize_en(text):
         return tokenize(text, spacy_en)
 
-    # 定义构建batch功能，即把若干数据聚集成一个batch
+    # 定义构建 batch 功能，即把若干数据聚集成一个 batch
     def collate_fn(batch):
         return collate_batch(
             batch,
@@ -98,7 +99,7 @@ def create_dataloaders(
         language_pair=("de", "en")
     )
 
-    # 将train_iter转换为map
+    # 将 train_iter 转换为 map
     train_iter_map = to_map_style_dataset(
         train_iter
     )  # DistributedSampler needs a dataset len()

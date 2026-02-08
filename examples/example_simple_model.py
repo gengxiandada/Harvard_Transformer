@@ -1,7 +1,7 @@
 import torch
 from torch.optim.lr_scheduler import LambdaLR
 
-from train.data import data_gen
+from test.data import data_gen
 from train.label_smoothing import LabelSmoothingLoss
 from train.loss import SimpleLossCompute
 from train.run import run_epoch

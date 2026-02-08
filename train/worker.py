@@ -1,19 +1,20 @@
 import torch
-from Transformer.train.batch import Batch
-from Transformer.train.data_loaders import create_dataloaders
-from Transformer.train.label_smoothing import LabelSmoothingLoss
-from Transformer.train.loss import SimpleLossCompute
-from Transformer.train.run import run_epoch
-from Transformer.train.train_state import TrainState
-from Transformer.utils import make_model
 from torch import distributed as dist
 from torch.optim.lr_scheduler import LambdaLR
+
+from train.batch import Batch
+from train.data_loaders import create_dataloaders
+from train.label_smoothing import LabelSmoothingLoss
+from train.loss import SimpleLossCompute
+from train.run import run_epoch
+from train.train_state import TrainState
+from model import make_model
 
 
 def rate(step, model_size, factor, warmup):
     """We have to default the step to 1 for LambdaLR function to avoid zero raising to negative power."""
 
-    if step == 0:  # 如果未提供步数，则设为1
+    if step == 0:  # 如果未提供步数，则设为 1
         step = 1
     return factor * (
             model_size ** (-0.5) * min(step ** (-0.5), step * warmup ** (-1.5))
@@ -44,9 +45,9 @@ def train_worker(
     print(f"Train worker process using GPU: {gpu} for training", flush=True)
     torch.cuda.set_device(gpu)
 
-    pad_idx = vocab_tgt["<pad>"]  # 得到目标语言词典中"<pad>"所对应的索引
+    pad_idx = vocab_tgt["<pad>"]  # 得到目标语言词典中 "<pad>" 所对应的索引
     d_model = 512  # 词嵌入大小
-    model = make_model(len(vocab_src), len(vocab_tgt), n=6)  # 构建一个6层模型
+    model = make_model(len(vocab_src), len(vocab_tgt), n=6)  # 构建一个 6 层模型
     model.cuda(gpu)
     module = model
     is_main_process = True
@@ -80,7 +81,7 @@ def train_worker(
     optimizer = torch.optim.Adam(
         model.parameters(), lr=config["base_lr"], betas=(0.9, 0.98), eps=1e-9
     )
-    # 构建学习率策略，依据配置来设定warmup参数
+    # 构建学习率策略，依据配置来设定 warmup 参数
     lr_scheduler = LambdaLR(
         optimizer=optimizer,
         lr_lambda=lambda step: rate(

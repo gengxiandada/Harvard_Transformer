@@ -14,18 +14,18 @@ class EncoderLayer(nn.Module):
         self.attn = attn
         self.ff = ff
         self.dropout = dropout
-        # 创建两个具有相同参数的SublayerConnection实例，一个用于自注意力，一个用于FFN
+        # 创建两个具有相同参数的 SublayerConnection 实例，一个用于自注意力，一个用于 FFN
         self.sublayer = clones(SublayerConnection(self.d_model, dropout), 2)
 
     def forward(self, input, mask):
         # 顺序运行两个函数：self_attn()，self.sublayer[0]()
-        # 1. 对输入x进行自注意力操作
-        # 2. 将自注意力结果传递给第一个SublayerConnection实例，SublayerConnection实例内部会做残差连接和层归一化
+        # 1. 对输入 x 进行自注意力操作
+        # 2. 将自注意力结果传递给第一个 SublayerConnection 实例，SublayerConnection 实例内部会做残差连接和层归一化
         x = self.sublayer[0](input, lambda embedding: self.attn(embedding, embedding, embedding, mask))
 
-        # 用上面计算结果来顺序运行两个函数：self.feed_forward()和self.sublayer[1]
-        # 1. FFN进行运算
-        # 2. 将FFN计算结果传递给第一个SublayerConnection实例，SublayerConnection实例内部会做残差连接和层归一化
+        # 用上面计算结果来顺序运行两个函数：self.feed_forward() 和 self.sublayer[1]
+        # 1. FFN 进行运算
+        # 2. 将 FFN 计算结果传递给第二个 SublayerConnection 实例，SublayerConnection 实例内部会做残差连接和层归一化
         return self.sublayer[1](x, self.ff)
 
 
@@ -35,7 +35,7 @@ class Encoder(nn.Module):
     def __init__(self, encoder_layer, n):
         super(Encoder, self).__init__()
         self.layers = clones(encoder_layer, n)
-        self.norm = LayerNorm(encoder_layer.size)
+        self.norm = LayerNorm(encoder_layer.d_model)
 
     def forward(self, x, mask):
         for encoder_layer in self.layers:

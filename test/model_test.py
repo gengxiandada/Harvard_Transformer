@@ -1,11 +1,11 @@
 import torch
 
-from utils.casual_mask import subsequent_mask
-from utils.model import make_model
+from model import make_model
+from utils import subsequent_mask
 
 model = make_model(11, 11, 2)
 model.eval()
-src = torch.LongTensor([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+src = torch.LongTensor([[1, 4, 3, 4, 5, 6, 7, 8, 9, 10]])
 src_mask = torch.ones(1, 1, 10)
 
 memory = model.encode(src, src_mask)

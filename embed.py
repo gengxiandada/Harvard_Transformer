@@ -10,7 +10,7 @@ class PositionalEncoding(nn.Module):
     def __init__(self, d_model, dropout=0.1, max_len=5000):
         """
         :param d_model: 词嵌入维度
-        :param dropout: 置0比率
+        :param dropout: 置 0 比率
         :param max_len: 序列的最大长度
 
         PE(pos, 2i)     = sin(pos/pow(10000, 2*i/d_model)), (0<=i<=d_model)
@@ -22,8 +22,9 @@ class PositionalEncoding(nn.Module):
         """
 
         super(PositionalEncoding, self).__init__()
+        self.dropout = nn.Dropout(p=dropout)
 
-        # 初始化一个全0位置矩阵，矩阵的大小是 max_len x d_model，后续计算的位置编码会存储在pe中
+        # 初始化一个全 0 位置矩阵 pe，矩阵的大小是 max_len x d_model，后续计算的位置编码会存储在 pe 中
         pe = torch.zeros(max_len, d_model)
 
         """
@@ -44,27 +45,27 @@ class PositionalEncoding(nn.Module):
         """
         使用 position 和 div_term 共同构建位置编码 pe，计算每个维度（每一列）的相关位置信息
         具体是使用正弦和余弦函数生成位置编码，d_model 的偶数索引使用正弦函数，奇数索引使用余弦函数
-        此时pe形状是 [max_len, d_model]
+        此时 pe 形状是 [max_len, d_model]
         """
         pe[:, 0::2] = torch.sin(position * div_term)
         pe[:, 1::2] = torch.cos(position * div_term)
 
         # 在第一个维度添加一个维度 batch_size，以便进行批处理
         pe = pe.unsqueeze(0)
-        # 此时pe形状是[1, max_len, d_model]
-        self.register_buffer("pe", pe)  # 将pe注册为缓冲区，以便在不同设备之间传输模型时保持其状态
+        # 此时 pe 形状是 [1, max_len, d_model]
+        self.register_buffer("pe", pe)  # 将 pe 注册为缓冲区，以便在不同设备之间传输模型时保持其状态
 
     def forward(self, x):
         """
-        forward函数的参数是x, 表示文本序列的词嵌入表示。
+        forward 函数的参数是 x, 表示文本序列的词嵌入表示。
         目的是返回 Embedding + PositionEncoding
         """
 
-        # 在位置矩阵中取与输入序列长度相等的前x.size(1)行，然后和Token Embedding相加，因为默认max_len一般太大了，所以要进行与输入张量的适配。
-        # 这里需要注意的一点便是，在输入x的维度中，batch_size是第1个维度，seq_len是第2个维度，x.size(1)实际获取的是第2个维度。
-        # 因为不需要进行梯度求解，所以把requires_grad设置成false。
+        # 在位置矩阵中取与输入序列长度相等的前 x.size(1) 行，然后和 Token Embedding 相加，因为默认 max_len 一般太大了，所以要进行与输入张量的适配。
+        # 这里需要注意的一点便是，在输入 x 的维度中，batch_size 是第 1 个维度，seq_len 是第 2 个维度，x.size(1) 实际获取的是第 2 个维度。
+        # 因为不需要进行梯度求解，所以把 requires_grad 设置成 false。
         x = x + self.pe[:, : x.size(1)].requires_grad_(False)
-        # 返回最后得到的结果并进行dropout操作
+        # 返回最后得到的结果并进行 dropout 操作
         return self.dropout(x)
 
 
@@ -72,13 +73,13 @@ class Embedding(nn.Module):
     def __init__(self, vocab_size, d_model):
         super(Embedding, self).__init__()
 
-        # 创建一个nn.Embedding作为词嵌入层，参数为词表大小和词嵌入维度
+        # 创建一个 nn.Embedding 作为词嵌入层，参数为词表大小和词嵌入维度
         self.lut = nn.Embedding(vocab_size, d_model)
         self.d_model = d_model
 
     def forward(self, x):
-        # 通过词嵌入层将输入x编码为向量，并乘以词嵌入维度的平方根进行缩放
-        # x是token的索引
+        # 通过词嵌入层将输入 x 编码为向量，并乘以词嵌入维度的平方根进行缩放
+        # x 是 token 的索引（token id）
         return self.lut(x) * math.sqrt(self.d_model)
 
 

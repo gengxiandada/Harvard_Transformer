@@ -1,17 +1,18 @@
 import torch
 from torch.optim.lr_scheduler import LambdaLR
 
-from train.data import data_gen
 from train.label_smoothing import LabelSmoothingLoss
 from train.loss import SimpleLossCompute
 from train.run import run_epoch
 from train.worker import rate
+from model import make_model
+from data import data_gen
 
 
 def example_simple_model():
     V = 11
-    criterion = LabelSmoothingLoss(size=V, padding_idx=0, smoothing=0.0)
-    model = make_model(V, V, N=2)
+    criterion = LabelSmoothingLoss(voc_size=V, padding_idx=2, smoothing=0.2)
+    model = make_model(V, V, n=2)
 
     optimizer = torch.optim.Adam(
         model.parameters(), lr=0.5, betas=(0.9, 0.98), eps=1e-9
@@ -49,5 +50,3 @@ def example_simple_model():
     max_len = src.shape[1]
     src_mask = torch.ones(1, 1, max_len)
     print(greedy_decode(model, src, src_mask, max_len=max_len, start_symbol=0))
-
-

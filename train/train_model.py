@@ -1,7 +1,8 @@
 import os
 
 import torch
-from Transformer.train.worker import train_worker
+
+from train.worker import train_worker
 
 
 def train_distributed_model(vocab_src, vocab_tgt, spacy_de, spacy_en, config):
@@ -23,6 +24,6 @@ def train_model(vocab_src, vocab_tgt, spacy_de, spacy_en, config):
             vocab_src, vocab_tgt, spacy_de, spacy_en, config
         )
     else:
-        train_worker(  # 使用0号GPU进行单机训练
+        train_worker(  # 使用 0 号 GPU 进行单机训练
             0, 1, vocab_src, vocab_tgt, spacy_de, spacy_en, config, False
         )

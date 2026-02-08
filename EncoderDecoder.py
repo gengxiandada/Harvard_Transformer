@@ -2,8 +2,7 @@ from torch import nn
 
 
 class EncoderDecoder(nn.Module):
-    """A standard Encoder-Decoder architecture.
-    Base for this and many other models."""
+    """A standard Encoder-Decoder architecture."""
 
     def __init__(self, encoder, decoder, src_embed, tgt_embed, generator):
         super(EncoderDecoder, self).__init__()
