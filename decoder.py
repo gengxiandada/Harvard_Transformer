@@ -18,11 +18,11 @@ class DecoderLayer(nn.Module):
 
     def forward(self, input, memory, src_mask, tgt_mask):
         """
-        前向传播函数有四个参数：
-        input: 目标数据的嵌入表示，input 的形状是 (batch_size, seq_len, d_model)，在预测时，input 的词数会不断增加，比如第一次是(1, 1, 512)，第二次是(1, 2, 512)，以此类推。input 可能是上一层的输出或者是整个解码器的输出
-        memory: 编码器的输出
-        src_mask: 源序列的掩码
-        tgt_mask: 目标序列的掩码
+        Args:
+            input: 目标数据的嵌入表示，input 的形状是 (batch_size, seq_len, d_model)，在预测时，input 的词数会不断增加，比如第一次是(1, 1, 512)，第二次是(1, 2, 512)，以此类推。input 可能是上一层的输出或者是整个解码器的输出
+            memory: 编码器的输出
+            src_mask: 源序列的掩码
+            tgt_mask: 目标序列的掩码
         """
 
         # 第一个子层执行掩码多头自注意力计算。相当于顺序运行了两个函数：self_attn() 和 self.sublayer[0]()。这里的 Q、K、V 都是 input。tgt_mask 的作用是防止预测时看到未来的单词。

@@ -1,52 +1,16 @@
-import torch
-from torch.optim.lr_scheduler import LambdaLR
+import numpy as np
+import math
+from matplotlib import image
 
-from train.label_smoothing import LabelSmoothingLoss
-from train.loss import SimpleLossCompute
-from train.run import run_epoch
-from train.worker import rate
-from model import make_model
-from data import data_gen
+seq_len = 512
+dimension = 768
+data = np.zeros((seq_len, dimension))
 
+for pos in range(seq_len):
+   for i in range(dimension):
+      if i % 2 == 0:
+          data[pos,i] = math.sin(pos / math.pow(10000, i / dimension))
+      else:
+          data[pos,i] = math.cos(pos / math.pow(10000, (i-1) / dimension))
 
-def example_simple_model():
-    V = 11
-    criterion = LabelSmoothingLoss(voc_size=V, padding_idx=2, smoothing=0.2)
-    model = make_model(V, V, n=2)
-
-    optimizer = torch.optim.Adam(
-        model.parameters(), lr=0.5, betas=(0.9, 0.98), eps=1e-9
-    )
-    lr_scheduler = LambdaLR(
-        optimizer=optimizer,
-        lr_lambda=lambda step: rate(
-            step, model_size=model.src_embed[0].d_model, factor=1.0, warmup=400
-        ),
-    )
-
-    batch_size = 80
-    for epoch in range(20):
-        model.train()
-        run_epoch(
-            data_gen(V, batch_size, 20),
-            model,
-            SimpleLossCompute(model.generator, criterion),
-            optimizer,
-            lr_scheduler,
-            mode="train",
-        )
-        model.eval()
-        run_epoch(
-            data_gen(V, batch_size, 5),
-            model,
-            SimpleLossCompute(model.generator, criterion),
-            DummyOptimizer(),
-            DummyScheduler(),
-            mode="eval",
-        )[0]
-
-    model.eval()
-    src = torch.LongTensor([[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]])
-    max_len = src.shape[1]
-    src_mask = torch.ones(1, 1, max_len)
-    print(greedy_decode(model, src, src_mask, max_len=max_len, start_symbol=0))
+image.imsave('Sinusoidal.png', data)

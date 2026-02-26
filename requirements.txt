@@ -1,3 +1,4 @@
 torch==2.1.2
 torchtext==0.16.2
 numpy==1.26.4
+spacy==3.8.11

@@ -13,10 +13,10 @@ class PositionalEncoding(nn.Module):
         :param dropout: 置 0 比率
         :param max_len: 序列的最大长度
 
-        PE(pos, 2i)     = sin(pos/pow(10000, 2*i/d_model)), (0<=i<=d_model)
-        PE(pos, 2i + 1) = cos(pos/pow(10000, (2*i)/d_model)),
-        PE(p+k, 2i) = PE(p, 2i)PE(k, 2i+1) + PE(p, 2i+1)PE(k, 2i)
-        sin(a+b) = sin(a)cos(b) + cos(a)sin(b)
+        PE(pos, 2i)     = sin(pos / pow(10000, (2 * i) / d_model)), (0 <= i <= d_model)
+        PE(pos, 2i + 1) = cos(pos / pow(10000, (2 * i) / d_model)),
+        PE(p + k, 2i) = PE(p, 2i)PE(k, 2i + 1) + PE(p, 2i + 1)PE(k, 2i)
+        sin(a + b) = sin(a)cos(b) + cos(a)sin(b)
 
         注: 序列上不同位置 token 的同一个维度 i 上才具有线性关系
         """
@@ -31,14 +31,14 @@ class PositionalEncoding(nn.Module):
         初始化一个绝对位置矩阵 position, 在这里，词汇的绝对位置用它的索引表示，具体操作是：
         1. 使用 arange 方法获得一个连续自然数向量（ 0 到 max_len-1 的整数序列）。
         2. 使用 unsqueeze 方法拓展向量维度使其成为矩阵，目的是为了和 div_term 进行计算
-        假设 max_len 是500，则 position 是 tensor([[0,1,2,...,499]])，形状是 torch.Size([500, 1])
+        假设 max_len 是 500，则 position 是 tensor([[0, 1, 2, ..., 499]])，形状是 torch.Size([500, 1])
         """
         position = torch.arange(0, max_len, dtype=torch.float).unsqueeze(1)
         """
         构建一个 1 x d_model 形状的变换矩阵 div_term，具体操作是：
-        1. 将自然数的绝对位置编码缩放成足够小的数字 10000 ^ (2i / d_model)，这样有助于在之后的梯度下降过程中更快的收敛。
+        1. 将自然数的绝对位置编码缩放成足够小的数字 10000 ^ (2i / d_model)，这样有助于在之后的梯度下降过程中更快地收敛。
         2. 用 torch.exp() 函数来构建一个形状为 (1, d_model) 变换矩阵 div_term，用于缩放不同位置的正弦和余弦函数。
-            div_term 是 256 维的张量，即公式里面 sin 和 cos 括号中的内容。和原始论文不同，此处通过e和ln进行了变换，这样速度会快一些。
+            div_term 是 256 维的张量，即公式里面 sin 和 cos 括号中的内容。和原始论文不同，此处通过 e 和 ln 进行了变换，这样速度会快一些。
         """
         div_term = torch.exp(torch.arange(0, d_model, 2).float() * (-math.log(10000.0) / d_model))
 

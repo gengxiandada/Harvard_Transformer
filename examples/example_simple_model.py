@@ -6,7 +6,7 @@ from train.label_smoothing import LabelSmoothingLoss
 from train.loss import SimpleLossCompute
 from train.run import run_epoch
 from train.worker import rate
-from utils import make_model
+from model import make_model
 
 
 def example_simple_model():
